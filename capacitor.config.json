@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.agendadiplomatica",
+  "appName": "Agenda Diplomática",
+  "webDir": "www",
+  "backgroundColor": "#0e1218",
+  "plugins": { "SystemBars": { "style": "DARK" } }
+}

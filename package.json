@@ -1,0 +1,26 @@
+{
+  "name": "agenda-diplomatica",
+  "version": "1.1.0",
+  "description": "Eventos presidenciais do Brasil com a França e países árabes",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node teste.js",
+    "dist": "node teste.js && electron-builder --win portable",
+    "apk": "node teste.js && node build-apk.js"
+  },
+  "build": {
+    "appId": "io.github.agendadiplomatica",
+    "productName": "AgendaDiplomatica",
+    "files": ["index.html", "estilo.css", "core.js", "eventos.js", "app.js", "fonts/**", "main.js", "icon.png", "package.json"],
+    "win": { "icon": "icon.ico", "artifactName": "AgendaDiplomatica.exe" }
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}
