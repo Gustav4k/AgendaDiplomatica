@@ -44,4 +44,7 @@ assert.deepEqual(C.achar(EVENTOS, [{ ...i1, titulo: 'Posse de ministros', resumo
 assert.equal(C.lerEventos(fs.readFileSync(__dirname + '/eventos.js', 'utf8'))[0].pendencias.length, 2);
 assert.deepEqual(C.eventosNovos(null, EVENTOS), []);
 assert.deepEqual(C.eventosNovos(EVENTOS.slice(1).map(e => e.id), EVENTOS).map(e => e.id), [EVENTOS[0].id]);
+const entrada = (tag, notas) => `<entry><link rel="alternate" href="https://github.com/x/y/releases/tag/${tag}"/><content type="html">${notas}</content></entry>`;
+assert.deepEqual(C.versaoDoFeed(`<feed>${entrada('v1.9.0', '')}${entrada('v1.10.0', '&lt;ul&gt;\n&lt;li&gt;A &amp;amp; B&lt;/li&gt;\n&lt;/ul&gt;')}${entrada('teste', '')}</feed>`), { tag: 'v1.10.0', notas: '• A & B' });
+assert.equal(C.versaoDoFeed('<feed></feed>'), null);
 console.log('teste.js: tudo certo');

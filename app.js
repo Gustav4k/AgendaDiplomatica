@@ -1,4 +1,4 @@
-const { VERSAO, REPO, eventosNovos, FEEDS, lerItens, achar, classificar, maisNova, juntar, estavel, lerEventos, limpar } = Core;
+const { VERSAO, REPO, versaoDoFeed, eventosNovos, FEEDS, lerItens, achar, classificar, maisNova, juntar, estavel, lerEventos, limpar } = Core;
 const SYNC_URL = 'https://ghmusic-sync.ghmusic.workers.dev/v1/'; // servidor seu, só guarda pacotes criptografados
 const ABAS = ['inicio', 'eventos', 'conta', 'visual', 'ajustes'];
 const VISUAL_PADRAO = { tema: 'escuro', cor: '#2f8f6b', escala: 1, fonte: 'padrao', compacto: false, animar: true, t: 0 };
@@ -436,26 +436,23 @@ async function procurar(manual) {
 
 async function verificarVersao(manual) {
   try {
-    const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
-    if (r.status === 404) return manual && avisar('Ainda não há versão publicada no GitHub.');
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const rel = await r.json();
-    if (!maisNova(rel.tag_name, VERSAO)) return manual && avisar('Você já está na versão mais recente.');
-    if (!manual && (janela.open || ler('ad-pulada', '') === rel.tag_name)) return;
+    const rel = versaoDoFeed(await baixar(`https://github.com/${REPO}/releases.atom`));
+    if (!rel) return manual && avisar('Ainda não há versão publicada no GitHub.');
+    if (!maisNova(rel.tag, VERSAO)) return manual && avisar('Você já está na versão mais recente.');
+    if (!manual && (janela.open || ler('ad-pulada', '') === rel.tag)) return;
     ofertaDeVersao(rel);
   } catch (e) { console.warn('atualização:', e.message); if (manual) avisar('Não consegui falar com o GitHub. Tente mais tarde.'); }
 }
 function ofertaDeVersao(rel) {
-  const ext = window.Capacitor?.isNativePlatform?.() ? '.apk' : '.exe';
-  const arquivo = rel.assets?.find(a => a.name.endsWith(ext))?.browser_download_url || rel.html_url;
-  const url = String(arquivo).startsWith(`https://github.com/${REPO}/`) ? arquivo : `https://github.com/${REPO}/releases/latest`;
+  const ext = window.Capacitor?.isNativePlatform?.() ? 'apk' : 'exe';
+  const url = `https://github.com/${REPO}/releases/download/${rel.tag}/AgendaDiplomatica.${ext}`;
   const baixarNova = link('Baixar versão nova', url, 'forte');
   baixarNova.addEventListener('click', () => setTimeout(fecharJanela, 100));
   abrirJanela(
-    h('h2', { id: 'janela-titulo' }, `Versão ${String(rel.tag_name).replace(/^v/, '')} disponível`),
+    h('h2', { id: 'janela-titulo' }, `Versão ${rel.tag.replace(/^v/, '')} disponível`),
     h('p', {}, `Você está na ${VERSAO}. Quer baixar a mais recente?`),
-    rel.body && h('p', { class: 'fraco', style: 'white-space:pre-line' }, String(rel.body).slice(0, 600)),
-    h('div', { class: 'linha' }, baixarNova, botao('Agora não', () => { guardar('ad-pulada', rel.tag_name); fecharJanela(); })),
+    rel.notas && h('p', { class: 'fraco', style: 'white-space:pre-line' }, rel.notas.slice(0, 600)),
+    h('div', { class: 'linha' }, baixarNova, botao('Agora não', () => { guardar('ad-pulada', rel.tag); fecharJanela(); })),
   );
 }
 

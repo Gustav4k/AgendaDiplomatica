@@ -1,6 +1,6 @@
 // Regras sem tela (usadas pelo app e pelo teste.js).
 (function (g) {
-  const VERSAO = '1.2.0';
+  const VERSAO = '1.2.1';
   const REPO = 'Gustav4k/AgendaDiplomatica';
 
   const limpar = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -50,6 +50,18 @@
       if (!titulo || !/^https:\/\//.test(url)) return [];
       return [{ titulo, url, fonte, idioma, data: data || Date.now(), resumo: puro(tag('description') || tag('summary')).slice(0, 600) }];
     });
+  }
+
+  // Maior versão do releases.atom. A API do GitHub não serve: só 60 consultas por hora para a rede toda.
+  function versaoDoFeed(xml) {
+    let melhor = null;
+    for (const [, corpo] of String(xml).matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
+      const tag = corpo.match(/\/releases\/tag\/(v?\d+\.\d+\.\d+)"/)?.[1];
+      if (!tag || (melhor && !maisNova(tag, melhor.tag))) continue;
+      const html = decodificar(corpo.match(/<content[^>]*>([\s\S]*?)<\/content>/)?.[1] || '');
+      melhor = { tag, notas: decodificar(html.replace(/<li>/g, '• ').replace(/<[^>]*>/g, '')).replace(/\n{2,}/g, '\n').trim() };
+    }
+    return melhor;
   }
 
   // termos = grupos de palavras: a notícia precisa ter ao menos uma palavra de CADA grupo
@@ -112,6 +124,6 @@
     return lista;
   }
 
-  const api = { VERSAO, REPO, eventosNovos, FEEDS, lerItens, combina, achar, limpar, classificar, maisNova, juntar, estavel, lerEventos };
+  const api = { VERSAO, REPO, versaoDoFeed, eventosNovos, FEEDS, lerItens, combina, achar, limpar, classificar, maisNova, juntar, estavel, lerEventos };
   if (typeof module !== 'undefined') module.exports = api; else g.Core = api;
 })(globalThis);

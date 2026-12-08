@@ -2,13 +2,13 @@ const { app, BrowserWindow, shell, session, Menu } = require('electron');
 const path = require('path');
 
 app.commandLine.appendSwitch('lang', 'pt-BR');
-const FEEDS = ['https://agenciagov.ebc.com.br/*', 'https://agenciabrasil.ebc.com.br/*', 'https://www.elysee.fr/*'];
+const FEEDS = ['https://agenciagov.ebc.com.br/*', 'https://agenciabrasil.ebc.com.br/*', 'https://www.elysee.fr/*', 'https://github.com/Gustav4k/AgendaDiplomatica/releases.atom'];
 
 app.setAppUserModelId('io.github.agendadiplomatica'); // sem isso o Windows não mostra a notificação
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
-  // os feeds oficiais não mandam cabeçalho CORS e a página do app é local: libera só esses três
+  // os feeds oficiais não mandam cabeçalho CORS e a página do app é local: libera só esses endereços
   session.defaultSession.webRequest.onHeadersReceived({ urls: FEEDS }, (d, cb) => {
     const cab = Object.fromEntries(Object.entries(d.responseHeaders).filter(([k]) => k.toLowerCase() !== 'access-control-allow-origin'));
     cb({ responseHeaders: { ...cab, 'Access-Control-Allow-Origin': ['*'] } });
