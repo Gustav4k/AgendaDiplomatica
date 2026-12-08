@@ -13,6 +13,9 @@ Eventos presidenciais do Brasil com a França, os países árabes e os francófo
 - Para o que ainda não foi divulgado (`pendencias` em `eventos.js`), `coletor.js` roda no GitHub a cada 3 horas e guarda em `achados.json` as publicações oficiais que podem trazer a informação. O app mostra no evento.
 - O GitHub desliga tarefas agendadas após 60 dias sem atividade no repositório; reative em Actions.
 
+## Notificações
+- Evento novo na lista gera notificação. No Android, `AvisosWorker` confere a cada 3 horas (aproximado) mesmo com o app fechado; no PC, só com o app aberto.
+
 ## Publicar uma versão
 1. Mude a versão em `package.json` e em `core.js` (`VERSAO`).
 2. `npm run dist` e `npm run apk`.

@@ -42,4 +42,6 @@ assert.deepEqual(Object.keys(achou), ['posse-2027']);
 assert.deepEqual(Object.keys(C.achar(EVENTOS, [], achou)), ['posse-2027'], 'achado antigo não pode sumir');
 assert.deepEqual(C.achar(EVENTOS, [{ ...i1, titulo: 'Posse de ministros', resumo: '' }], {}), {});
 assert.equal(C.lerEventos(fs.readFileSync(__dirname + '/eventos.js', 'utf8'))[0].pendencias.length, 2);
+assert.deepEqual(C.eventosNovos(null, EVENTOS), []);
+assert.deepEqual(C.eventosNovos(EVENTOS.slice(1).map(e => e.id), EVENTOS).map(e => e.id), [EVENTOS[0].id]);
 console.log('teste.js: tudo certo');

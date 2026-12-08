@@ -1,4 +1,4 @@
-const { VERSAO, REPO, FEEDS, lerItens, achar, classificar, maisNova, juntar, estavel, lerEventos, limpar } = Core;
+const { VERSAO, REPO, eventosNovos, FEEDS, lerItens, achar, classificar, maisNova, juntar, estavel, lerEventos, limpar } = Core;
 const SYNC_URL = 'https://ghmusic-sync.ghmusic.workers.dev/v1/'; // servidor seu, só guarda pacotes criptografados
 const ABAS = ['inicio', 'eventos', 'conta', 'visual', 'ajustes'];
 const VISUAL_PADRAO = { tema: 'escuro', cor: '#2f8f6b', escala: 1, fonte: 'padrao', compacto: false, animar: true, t: 0 };
@@ -269,6 +269,10 @@ const telas = {
             conectar(c);
           })),
         ]),
+      h('section', { class: 'cartao' }, h('h2', {}, 'Notificações'),
+        h('label', { class: 'chave' }, h('span', {}, 'Avisar quando surgir um evento novo'), h('input', { type: 'checkbox', checked: ler('ad-notificar', true), onchange: e => { guardar('ad-notificar', e.target.checked); avisosNativos()?.conferir({ ligado: e.target.checked }); } })),
+        h('p', { class: 'fraco' }, window.Capacitor?.isNativePlatform?.() ? 'Com o app fechado, o Android confere a cada 3 horas, mais ou menos.' : 'No PC o aviso aparece enquanto o app estiver aberto, mesmo minimizado.'),
+        botao('Testar notificação', testarNotificacao)),
       h('section', { class: 'cartao' }, h('h2', {}, 'Atualizações'),
         h('p', {}, 'Versão instalada: ' + VERSAO),
         h('label', { class: 'chave' }, h('span', {}, 'Avisar sozinho quando houver versão nova'), h('input', { type: 'checkbox', checked: ler('ad-auto', true), onchange: e => guardar('ad-auto', e.target.checked) })),
@@ -352,6 +356,31 @@ async function baixar(url) {
   return r.text();
 }
 
+/* ---------- notificações ---------- */
+// no Android quem avisa é o lado nativo, que também confere com o app fechado
+const avisosNativos = () => window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins.Avisos;
+function notificar(titulo, texto, aoTocar) {
+  const n = new Notification(titulo, { body: texto, icon: 'icon.png' });
+  n.onclick = () => { window.focus(); aoTocar?.(); };
+}
+function avisarEventosNovos(lista) {
+  const ligado = ler('ad-notificar', true);
+  const nativo = avisosNativos();
+  if (nativo) return nativo.conferir({ ligado, eventos: lista.map(({ id, titulo }) => ({ id, titulo })) }).catch(e => console.warn('avisos:', e.message));
+  const vistos = ler('ad-vistos', null);
+  const novidades = eventosNovos(vistos, lista);
+  guardar('ad-vistos', [...new Set([...(vistos || []), ...lista.map(e => e.id)])]);
+  if (!ligado || !novidades.length) return;
+  if (novidades.length === 1) notificar('Novo evento na agenda', novidades[0].titulo, () => detalhes(novidades[0]));
+  else notificar(`${novidades.length} eventos novos na agenda`, novidades.map(e => e.titulo).join(' • '), () => verEventos('porvir', 'todos'));
+}
+async function testarNotificacao() {
+  const nativo = avisosNativos();
+  if (!nativo) return notificar('Agenda Diplomática', 'As notificações estão funcionando.');
+  const { ok } = await nativo.testar();
+  if (!ok) avisar('As notificações estão bloqueadas. Libere nas configurações do Android, em Apps.');
+}
+
 // marca eventos que ganharam publicação ou tiveram dados completados na lista oficial
 function guardarInformacoes(lista, publicacoes) {
   let quantos = 0;
@@ -398,6 +427,7 @@ async function procurar(manual) {
   const antes = {};
   for (const e of lista) antes[e.id] = [...(achados[e.id] || []), ...(Array.isArray(remotos?.[e.id]) ? remotos[e.id] : [])];
   const completados = guardarInformacoes(lista, achar(lista, itens, antes));
+  avisarEventosNovos(lista);
   procurando = false; atualizarTela();
   if (completados) avisar('Saiu informação nova sobre ' + (completados === 1 ? 'um evento.' : completados + ' eventos.'));
   else if (manual) avisar(!certos.length ? 'Sem conexão com as fontes. Tente de novo.' : novas ? `${novas} ${novas === 1 ? 'novidade' : 'novidades'}!` : 'Nenhuma novidade agora.');
@@ -500,7 +530,8 @@ window.appVoltar = () => { if (janela.open) { fecharJanela(); return true; } if 
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => transicao(aplicarVisual, 0));
 // relógio de 1 minuto em vez de um timer de 3 h: o celular pausa timers quando o app sai da frente
 function atualizarSeVenceu() {
-  if (document.hidden || Date.now() - ultimaTentativa < INTERVALO) return;
+  const pausar = document.hidden && window.Capacitor?.isNativePlatform?.(); // no PC segue conferindo minimizado
+  if (pausar || Date.now() - ultimaTentativa < INTERVALO) return;
   procurar(false);
   if (ler('ad-auto', true)) verificarVersao(false);
 }

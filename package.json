@@ -1,6 +1,6 @@
 {
   "name": "agenda-diplomatica",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Eventos presidenciais do Brasil com a França e países árabes",
   "private": true,
   "main": "main.js",

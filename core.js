@@ -1,6 +1,6 @@
 // Regras sem tela (usadas pelo app e pelo teste.js).
 (function (g) {
-  const VERSAO = '1.1.0';
+  const VERSAO = '1.2.0';
   const REPO = 'Gustav4k/AgendaDiplomatica';
 
   const limpar = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -73,6 +73,9 @@
     return achados;
   }
 
+  // eventos que ainda não tinham aparecido; vistos = null na primeira vez (não avisa tudo de uma vez)
+  const eventosNovos = (vistos, lista) => Array.isArray(vistos) ? lista.filter(e => !vistos.includes(e.id)) : [];
+
   const maisNova = (a, b) => {
     const p = v => String(v).replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
     const x = p(a), y = p(b);
@@ -109,6 +112,6 @@
     return lista;
   }
 
-  const api = { VERSAO, REPO, FEEDS, lerItens, combina, achar, limpar, classificar, maisNova, juntar, estavel, lerEventos };
+  const api = { VERSAO, REPO, eventosNovos, FEEDS, lerItens, combina, achar, limpar, classificar, maisNova, juntar, estavel, lerEventos };
   if (typeof module !== 'undefined') module.exports = api; else g.Core = api;
 })(globalThis);
