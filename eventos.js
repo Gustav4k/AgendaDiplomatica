@@ -1,5 +1,5 @@
 // Conteúdo entre [ e ] é JSON puro: o app também baixa este arquivo do GitHub e lê só o JSON (sem executar).
-// Cada item vem da página citada em "url". Conferido em 19/12/2026.
+// Cada item vem da página citada em "url". Conferido em 21/12/2026.
 const EVENTOS = [
   {
     "id": "posse-2027",
@@ -14,7 +14,7 @@ const EVENTOS = [
       { "oque": "Quais países e líderes estrangeiros vão comparecer", "termos": [["posse"], ["lula", "presidencial"], ["chefes de estado", "chefe de estado", "delegac", "confirm", "convidad", "macron", "franca", "arabe"]] },
       { "oque": "Horários das etapas no Planalto, no Itamaraty e na Esplanada", "termos": [["posse"], ["lula", "presidencial"], ["programac", "horario", "roteiro", "cerimonia"]] }
     ],
-    "resumo": "A sessão no Congresso começa às 9h30, e são esperadas cerca de 60 delegações estrangeiras, segundo a Rádio Senado. A programação inclui cumprimentos a chefes de Estado no Itamaraty e o Festival do Brasil na Esplanada, com 38 atrações musicais confirmadas (entre elas Roger Waters, Zeca Pagodinho e Daniela Mercury). Os presidentes da Bolívia e do Paraguai confirmaram presença. Até 19/12/2026, não encontramos confirmação oficial de presença da França ou de países árabes.",
+    "resumo": "A sessão no Congresso começa às 9h30, e são esperadas cerca de 60 delegações estrangeiras, segundo a Rádio Senado. A programação inclui cumprimentos a chefes de Estado no Itamaraty e o Festival do Brasil na Esplanada, cuja lista final, divulgada em 20/12, tem 77 atrações (entre elas Roger Waters, Zeca Pagodinho, Daniela Mercury, Seu Jorge e Pabllo Vittar), com oito grandes shows na Esplanada. Os presidentes da Bolívia e do Paraguai confirmaram presença. Até 21/12/2026, não encontramos confirmação oficial de presença da França ou de países árabes.",
     "fonte": "Agência Brasil",
     "url": "https://agenciabrasil.ebc.com.br/politica/noticia/2026-11/governo-cria-grupo-para-coordenar-posse-presidencial-de-2027"
   },
